@@ -228,7 +228,7 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // When Claude finishes a task, Santa's sleigh flies across the band with a sleigh bell.
+  // When Claude finishes a task, Santa's sleigh flies across the band.
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
 
@@ -237,10 +237,9 @@ export const register: Register = on => {
     const d = await read($, today)
 
     if (!isActive(p, d)) return result
-    // The desktop app rings its own bell and chime (the look's `done` and `error` cues).
+    // Santa flies over quietly; the desktop app plays its own chime on an error (the look's `error` cue).
     if (e.reason === 'answer') {
       await update($, sleigh, n => n + 1)
-      if (!isLookDrawn) await play($, SLEIGH_BELL)
     } else if (e.reason === 'error' && !isLookDrawn) {
       await play($, CHIME)
     }

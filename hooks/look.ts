@@ -1,5 +1,5 @@
 // The look for the desktop and mobile apps: holly red and pine green colors, a snowy night
-// with mountain peaks behind the conversation, and, from Christmas Day, a sleigh bell and a chime.
+// with mountain peaks behind the conversation, and a soft chime when something fails.
 import type { ThemeCue, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
@@ -41,23 +41,15 @@ export const SCENE_NAME = 'christmas-night'
 /** The scene: a moonlit winter night (blue-hour dusk in light mode), built once in night-svg.ts. */
 export const SCENE_SVG = NIGHT_SVG
 
-// From Christmas Day: a short sleigh bell when Claude finishes, a soft chime when a turn errs.
-const SLEIGH_BELL: ThemeCue = {
-  layers: [
-    { wave: 'bell', notes: ['E6', 'G#6', 'E6', 'B6'], step: 0.07, gain: 0.35, release: 0.5 },
-    { wave: 'white', gain: 0.12, attack: 0.005, release: 0.25, filter: { type: 'highpass', hz: 6000 }, tremolo: { hz: 14, depth: 0.8 } },
-  ],
-  reverb: 0.2,
-}
-
+// A soft chime when a turn errs.
 const SOFT_CHIME: ThemeCue = {
   layers: [{ wave: 'sine', notes: ['E5', 'C5'], step: 0.18, gain: 0.3, release: 1.2 }],
   reverb: 0.35,
 }
 
-/** The whole look; `withSound` adds the cues from Christmas Day. */
+/** The whole look; `withSound` adds the error chime. */
 export const lookFor = (withSound: boolean): ThemeSetArgs => ({
   colors: COLORS_THEME,
   backdrop: { scene: SCENE_NAME, glass: { blur: 14, opacity: 0.7 } },
-  ...(withSound ? { sound: { cues: { done: SLEIGH_BELL, error: SOFT_CHIME } } } : {}),
+  ...(withSound ? { sound: { cues: { error: SOFT_CHIME } } } : {}),
 })
