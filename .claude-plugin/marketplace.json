@@ -1,0 +1,14 @@
+{
+  "name": "christmas-snow-theme",
+  "owner": {
+    "name": "AbdoKnbGit"
+  },
+  "plugins": [
+    {
+      "name": "christmas-snow-theme",
+      "source": "./",
+      "description": "A winter night above the prompt, Santa Claude, an ice-blue spinner, snow across the terminal, and Ho ho ho + Jingle Bells on Christmas morning."
+    }
+  ],
+  "description": "A Christmas mod for Claude Code that switches itself off after New Year."
+}
