@@ -12,8 +12,9 @@ fi
 echo "🎄 Installing Christmas for Claude Code..."
 claude plugin marketplace add AbdoKnbGit/claude-code-christmas >/dev/null 2>&1 || true
 claude plugin marketplace update christmas-snow-theme >/dev/null 2>&1 || true
-claude plugin install christmas-snow-theme@christmas-snow-theme >/dev/null 2>&1 ||
-  claude plugin update christmas-snow-theme@christmas-snow-theme >/dev/null 2>&1 || true
+claude plugin install christmas-snow-theme@christmas-snow-theme >/dev/null 2>&1 || true
+# Already installed? Bring it to the latest version.
+claude plugin update christmas-snow-theme@christmas-snow-theme >/dev/null 2>&1 || true
 
 # Fullscreen, so snow can fall across the whole window. A choice you already made stays.
 dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"

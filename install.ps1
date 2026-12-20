@@ -11,7 +11,8 @@ Write-Host "Installing Christmas for Claude Code..."
 claude plugin marketplace add AbdoKnbGit/claude-code-christmas *> $null
 claude plugin marketplace update christmas-snow-theme *> $null
 claude plugin install christmas-snow-theme@christmas-snow-theme *> $null
-if ($LASTEXITCODE -ne 0) { claude plugin update christmas-snow-theme@christmas-snow-theme *> $null }
+# Already installed? Bring it to the latest version.
+claude plugin update christmas-snow-theme@christmas-snow-theme *> $null
 
 # Fullscreen, so snow can fall across the whole window. A choice you already made stays.
 $dir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME '.claude' }

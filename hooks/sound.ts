@@ -35,17 +35,23 @@ function playOnWindows($: EngineInterface, file: string, powershell = 'powershel
   return run($, [powershell, '-NoProfile', '-NonInteractive', '-Command', `(New-Object Media.SoundPlayer '${quote(file)}').PlaySync()`])
 }
 
-/** In WSL: Windows' player first (no Linux audio setup needed), then the Linux players. */
-async function playFromWsl($: EngineInterface, file: string): Promise<void> {
+/** Through Windows' player from inside WSL; true when it played. False outside WSL (no wslpath). */
+async function playThroughWindows($: EngineInterface, file: string): Promise<boolean> {
   const windowsPath = await output($, ['wslpath', '-w', file])
 
-  if (windowsPath !== '' && ((await playOnWindows($, windowsPath)) || (await playOnWindows($, windowsPath, WSL_POWERSHELL)))) return
-  await firstThatRuns($, [['paplay', file], ['pw-play', file], ['aplay', '-q', file]])
+  return windowsPath !== '' && ((await playOnWindows($, windowsPath)) || (await playOnWindows($, windowsPath, WSL_POWERSHELL)))
 }
 
-/** The first of these commands that runs, in order; the rest are not tried. */
-async function firstThatRuns($: EngineInterface, commands: string[][]): Promise<void> {
-  for (const argv of commands) if (await run($, argv)) return
+/** Through the first Linux player that is installed; true when one played. */
+function playOnLinux($: EngineInterface, file: string): Promise<boolean> {
+  return firstThatRuns($, [['paplay', file], ['pw-play', file], ['aplay', '-q', file]])
+}
+
+/** The first of these commands that runs, in order; the rest are not tried. True when one ran. */
+async function firstThatRuns($: EngineInterface, commands: string[][]): Promise<boolean> {
+  for (const argv of commands) if (await run($, argv)) return true
+
+  return false
 }
 
 /**
@@ -60,9 +66,11 @@ export function playClip($: EngineInterface, platform: Platform, isAppDrawn: boo
   } else if (platform === 'windows') {
     void playOnWindows($, file)
   } else if (platform === 'wsl') {
-    void playFromWsl($, file)
+    // Windows' player needs no Linux audio setup; the Linux players are the fallback.
+    void playThroughWindows($, file).then(ok => ok || playOnLinux($, file))
   } else if (platform === 'linux') {
-    void firstThatRuns($, [['paplay', file], ['pw-play', file], ['aplay', '-q', file]])
+    // A WSL that reports itself as Linux still gets Windows' player when no Linux one is installed.
+    void playOnLinux($, file).then(ok => ok || playThroughWindows($, file))
   } else {
     $.audio.play({ asset }).catch(() => undefined)
   }
